@@ -1,4 +1,4 @@
-"""CPU reference for reverse-mode autodiff and tiled causal attention."""
+"""Reverse-mode autodiff, tiled causal attention and AdamW."""
 import numpy as np
 
 

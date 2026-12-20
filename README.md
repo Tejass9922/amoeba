@@ -1,16 +1,23 @@
-# Amoeba · CPU reference
+# Amoeba
 
-A new standalone reconstruction of a subset of Amoeba. The original framework's C++ and CUDA implementation is outside this release.
+Amoeba implements reverse-mode automatic differentiation, tiled causal self-attention and AdamW in NumPy.
 
-The single-head causal attention operator maintains a running row maximum and normalizer. Backpropagation reconstructs probabilities by tile from saved log normalizers. For sequence length N, fixed head dimensions and tile width B, attention uses O(N + B²) storage and O(N²) arithmetic. NumPy provides the matrix operations. This implementation targets numerical validation on CPU.
+## Attention
 
-## Run
+The forward pass maintains a running maximum and normalization factor for each query row. The backward pass reconstructs each block of attention probabilities from the saved log normalizers. This avoids storing the full sequence-by-sequence attention matrix.
 
-Use Python 3.10+ with NumPy installed.
+For sequence length N, tile width B and fixed head dimensions, attention uses O(N + B²) storage and O(N²) arithmetic.
 
-    python -m unittest -v
+## Usage
 
-The suite compares against separately implemented dense attention, tests non-divisible tiles and large logits, checks directional derivatives of Q, K and V, and trains a projection with AdamW. Gradient buffers reset on each backward pass. Keep parameters unchanged between forward and backward. Inputs use float64 with [sequence, channels] layout.
+Install the dependencies with Python 3.10 or later.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest -v
+```
+
+Queries and keys have shape `[sequence, head_dim]`. Values can use a different feature dimension. The backward pass accumulates contributions from shared parameters and resets gradients between calls.
 
 ## References
 
